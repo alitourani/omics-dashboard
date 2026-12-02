@@ -11,5 +11,5 @@ Run `docker compose up --build` in the *Docker* directory to launch the static w
 To build and run the single-container image directly from `Docker/Dockerfile`:
 
 ```bash
-docker build -f Docker/Dockerfile -t omics-app . && docker run --rm -p 3000:3000 -p 8000:8000 omics-app
+docker build -f Dockerfile -t omics-dashboard . && docker run --rm -p 3000:3000 -p 8000:8000 omics-dashboard
 ```
