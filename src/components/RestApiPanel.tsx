@@ -126,7 +126,7 @@ export const RestApiPanel: React.FC<RestApiPanelProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-2 gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {/* Left: Live Endpoint Tester */}
       <div className="bg-white border border-zinc-200 rounded-lg p-5 flex flex-col">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">

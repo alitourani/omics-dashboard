@@ -18,6 +18,10 @@ import {
   parseUploadedOmicsFile,
   triggerFileDownload,
 } from './utils/omicsParser';
+import {
+  computeDifferentialExpressionFromCsv,
+  generateSimulated200Genes6v6,
+} from './utils/differentialExpression';
 import { Sidebar } from './components/Sidebar';
 import { VolcanoPlot } from './components/VolcanoPlot';
 import { ExpressionHeatmap } from './components/ExpressionHeatmap';
@@ -42,6 +46,12 @@ export function App() {
   );
   const [activePathwayFilter, setActivePathwayFilter] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [generatedDeResult, setGeneratedDeResult] = useState<{
+    csv: string;
+    filename: string;
+  } | null>(null);
+  const [deStatusMessage, setDeStatusMessage] = useState<string | null>(null);
+  const [deError, setDeError] = useState<string | null>(null);
   const [apiMode, setApiMode] = useState<ApiMode>(() => getDefaultApiMode());
   const [apiBaseUrl, setApiBaseUrl] = useState<string>('http://localhost:8000');
   const [apiStatusMessage, setApiStatusMessage] = useState<string | null>(null);
@@ -122,6 +132,73 @@ export function App() {
     triggerFileDownload('omics_sample_template.csv', csv);
   };
 
+  const handleDownloadSimulatedMatrix = () => {
+    const { expressionCsv } = generateSimulated200Genes6v6();
+    triggerFileDownload('simulated_expression_200x12.csv', expressionCsv);
+  };
+
+  const handleDownloadSimulatedAnnotation = () => {
+    const { annotationCsv } = generateSimulated200Genes6v6();
+    triggerFileDownload('simulated_annotation_6v6.csv', annotationCsv);
+  };
+
+  const handleComputeDe = async ({
+    exprFile,
+    annFile,
+    useSimulatedExpr,
+    useSimulatedAnn,
+  }: {
+    exprFile: File | null;
+    annFile: File | null;
+    useSimulatedExpr: boolean;
+    useSimulatedAnn: boolean;
+  }) => {
+    setDeError(null);
+    setDeStatusMessage(null);
+    try {
+      const simulated = useSimulatedExpr || useSimulatedAnn ? generateSimulated200Genes6v6() : null;
+      const exprText = useSimulatedExpr
+        ? simulated!.expressionCsv
+        : exprFile
+        ? await exprFile.text()
+        : '';
+      const annText = useSimulatedAnn
+        ? simulated!.annotationCsv
+        : annFile
+        ? await annFile.text()
+        : '';
+
+      if (!exprText || !annText) {
+        throw new Error('Provide both an expression CSV and an annotation CSV.');
+      }
+
+      const baseName = useSimulatedExpr
+        ? 'simulated_200genes_6v6'
+        : exprFile!.name.replace(/\.(csv|tsv|txt)$/i, '');
+
+      const computed = computeDifferentialExpressionFromCsv(exprText, annText, {
+        datasetName: baseName,
+      });
+
+      const resultCsv = buildCsvFromDataset(computed, computed.features);
+      setGeneratedDeResult({
+        csv: resultCsv,
+        filename: `${baseName}_de_results.csv`,
+      });
+      setDeStatusMessage(
+        `Computed ${computed.features.length} genes (${computed.conditionA} vs ${computed.conditionB}). Ready to download.`
+      );
+    } catch (err) {
+      setGeneratedDeResult(null);
+      setDeError(err instanceof Error ? err.message : 'Failed to compute differential expression.');
+    }
+  };
+
+  const handleDownloadGeneratedDeCsv = () => {
+    if (!generatedDeResult) return;
+    triggerFileDownload(generatedDeResult.filename, generatedDeResult.csv);
+  };
+
   const handleExportCsv = () => {
     const csv = buildCsvFromDataset(activeDataset, filteredFeatures);
     triggerFileDownload(`${activeDataset.id}_filtered.csv`, csv);
@@ -184,6 +261,13 @@ export function App() {
         onUploadFile={handleUploadFile}
         uploadError={uploadError}
         onDownloadTemplate={handleDownloadTemplate}
+        onDownloadSimulatedMatrix={handleDownloadSimulatedMatrix}
+        onDownloadSimulatedAnnotation={handleDownloadSimulatedAnnotation}
+        onComputeDe={handleComputeDe}
+        onDownloadGeneratedDeCsv={handleDownloadGeneratedDeCsv}
+        hasGeneratedDeCsv={generatedDeResult !== null}
+        deStatusMessage={deStatusMessage}
+        deError={deError}
         thresholds={thresholds}
         onUpdateThresholds={(next) => setThresholds((prev) => ({ ...prev, ...next }))}
         onResetThresholds={() => {
