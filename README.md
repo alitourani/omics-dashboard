@@ -1,5 +1,7 @@
 # Omics Data Visualizer
 
+![Omics](docs/demo.png "Omics")
+
 ## 📏 Benchmarking and Unit Tests
 
 The [tests](tests) folder contains unit tests for both the frontend and the Python REST backend:
