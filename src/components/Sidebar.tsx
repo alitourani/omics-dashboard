@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id="sidebar-data-source"
             className="text-xs font-medium tracking-wide text-zinc-500 uppercase mb-2.5"
           >
-            Data Feed
+            Data Feed and Visualization
           </h2>
           <label htmlFor="dataset-select" className="block text-xs text-zinc-700 font-medium mb-1.5">
             Active Dataset
@@ -373,7 +373,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               id="sidebar-thresholds"
               className="text-xs font-medium tracking-wide text-zinc-500 uppercase"
             >
-              Significance Cutoffs
+              Settings and Cutoffs
             </h2>
             <button
               type="button"
