@@ -474,7 +474,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-[276px] shrink-0 h-screen sticky top-0">
+      <aside className="hidden lg:block w-[320px] shrink-0 h-screen sticky top-0">
         {sidebarContent}
       </aside>
 
@@ -486,7 +486,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-50 w-[280px] max-w-[85vw] h-full">
+          <aside className="relative z-50 w-[320px] max-w-[85vw] h-full">
             {sidebarContent}
           </aside>
         </div>
