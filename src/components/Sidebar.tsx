@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Upload, Download, Search, Server, RotateCcw, X } from 'lucide-react';
-import { OmicsDataset, OmicsThresholds, DashboardView } from '../types/omics';
+import { ApiMode, OmicsDataset, OmicsThresholds, DashboardView } from '../types/omics';
 
 interface SidebarProps {
   datasets: OmicsDataset[];
@@ -12,6 +12,8 @@ interface SidebarProps {
   thresholds: OmicsThresholds;
   onUpdateThresholds: (next: Partial<OmicsThresholds>) => void;
   onResetThresholds: () => void;
+  apiMode: ApiMode;
+  onApiModeChange: (mode: ApiMode) => void;
   apiBaseUrl: string;
   onApiBaseUrlChange: (url: string) => void;
   onFetchFromApi: () => void;
@@ -33,6 +35,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   thresholds,
   onUpdateThresholds,
   onResetThresholds,
+  apiMode,
+  onApiModeChange,
   apiBaseUrl,
   onApiBaseUrlChange,
   onFetchFromApi,
@@ -288,17 +292,52 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
 
-          <label htmlFor="api-base-url" className="block text-xs text-zinc-700 font-medium mb-1.5">
-            Backend Base URL
-          </label>
-          <input
-            id="api-base-url"
-            type="url"
-            value={apiBaseUrl}
-            onChange={(e) => onApiBaseUrlChange(e.target.value)}
-            placeholder="http://localhost:8000"
-            className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-mono text-zinc-800 focus:border-[#BE185D] focus:outline-none"
-          />
+          <div className="mb-2.5">
+            <span className="block text-xs text-zinc-700 font-medium mb-1.5">
+              API Mode
+            </span>
+            <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-md">
+              {(
+                [
+                  { id: 'demo', label: 'Demo (Browser)' },
+                  { id: 'live', label: 'Live Python' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onApiModeChange(option.id)}
+                  className={`py-1.5 text-xs rounded transition-colors whitespace-nowrap ${
+                    apiMode === option.id
+                      ? 'bg-white text-[#BE185D] font-medium shadow-xs'
+                      : 'text-zinc-600 hover:text-zinc-900'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {apiMode === 'live' ? (
+            <>
+              <label htmlFor="api-base-url" className="block text-xs text-zinc-700 font-medium mb-1.5">
+                Backend Base URL
+              </label>
+              <input
+                id="api-base-url"
+                type="url"
+                value={apiBaseUrl}
+                onChange={(e) => onApiBaseUrlChange(e.target.value)}
+                placeholder="http://localhost:8000"
+                className="w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-mono text-zinc-800 focus:border-[#BE185D] focus:outline-none"
+              />
+            </>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Emulates <code className="font-mono text-zinc-700">api/omics_api.py</code> directly in the browser for static GitHub Pages.
+            </p>
+          )}
 
           <button
             type="button"

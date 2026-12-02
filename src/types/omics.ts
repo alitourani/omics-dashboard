@@ -30,3 +30,5 @@ export interface OmicsThresholds {
 }
 
 export type DashboardView = 'overview' | 'matrix' | 'api';
+
+export type ApiMode = 'demo' | 'live';

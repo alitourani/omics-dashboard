@@ -2,11 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 import { SAMPLE_DATASETS } from './data/sampleDatasets';
 import {
+  ApiMode,
   DashboardView,
   OmicsDataset,
   OmicsFeature,
   OmicsThresholds,
 } from './types/omics';
+import {
+  executeOmicsApiRequest,
+  getDefaultApiMode,
+} from './utils/omicsApiClient';
 import {
   buildCsvFromDataset,
   classifyFeature,
@@ -37,6 +42,7 @@ export function App() {
   );
   const [activePathwayFilter, setActivePathwayFilter] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [apiMode, setApiMode] = useState<ApiMode>(() => getDefaultApiMode());
   const [apiBaseUrl, setApiBaseUrl] = useState<string>('http://localhost:8000');
   const [apiStatusMessage, setApiStatusMessage] = useState<string | null>(null);
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
@@ -126,30 +132,39 @@ export function App() {
     setIsApiLoading(true);
     setApiStatusMessage(null);
     try {
-      const res = await fetch(`${cleanBase}/api/datasets/rnaseq-brca`);
+      const res = await executeOmicsApiRequest({
+        mode: apiMode,
+        baseUrl: cleanBase,
+        method: 'GET',
+        path: '/api/datasets/rnaseq-brca',
+      });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
-      const data = await res.json();
-      if (!Array.isArray(data.features) || data.features.length === 0) {
+      const data = res.data as Partial<OmicsDataset>;
+      if (!data || !Array.isArray(data.features) || data.features.length === 0) {
         throw new Error('Empty dataset returned from API');
       }
       const remoteDataset: OmicsDataset = {
         id: `api-${Date.now()}`,
         name: `${data.name || 'Python API Dataset'}`,
         omicsType: 'Python REST API',
-        conditionA: 'Group A',
-        conditionB: 'Group B',
+        conditionA: data.conditionA || 'Control',
+        conditionB: data.conditionB || 'Tumor',
         samples: data.samples ?? [],
         features: data.features,
       };
       setDatasets((prev) => [remoteDataset, ...prev]);
       setActiveDatasetId(remoteDataset.id);
       setSelectedFeatureId(remoteDataset.features[0]?.id ?? null);
-      setApiStatusMessage(`Loaded ${remoteDataset.features.length} features from Python REST API.`);
-    } catch (err) {
       setApiStatusMessage(
-        `Could not reach ${cleanBase}. Run "python3 api/omics_api.py" locally or test in the REST API tab.`
+        `Loaded ${remoteDataset.features.length} features via ${
+          res.source === 'demo' ? 'Built-in Demo API' : 'Python REST API'
+        }.`
+      );
+    } catch {
+      setApiStatusMessage(
+        `Could not reach ${cleanBase}. Run "python3 api/omics_api.py" locally or switch to Demo (Browser) mode.`
       );
     } finally {
       setIsApiLoading(false);
@@ -174,6 +189,11 @@ export function App() {
         onResetThresholds={() => {
           setThresholds(DEFAULT_THRESHOLDS);
           setActivePathwayFilter(null);
+        }}
+        apiMode={apiMode}
+        onApiModeChange={(mode) => {
+          setApiMode(mode);
+          setApiStatusMessage(null);
         }}
         apiBaseUrl={apiBaseUrl}
         onApiBaseUrlChange={setApiBaseUrl}
@@ -396,6 +416,11 @@ export function App() {
 
             {activeView === 'api' && (
               <RestApiPanel
+                apiMode={apiMode}
+                onApiModeChange={(mode) => {
+                  setApiMode(mode);
+                  setApiStatusMessage(null);
+                }}
                 apiBaseUrl={apiBaseUrl}
                 onApiBaseUrlChange={setApiBaseUrl}
                 activeDataset={activeDataset}

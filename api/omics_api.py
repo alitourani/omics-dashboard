@@ -21,6 +21,8 @@ SAMPLE_DATASETS = {
         "id": "rnaseq-brca",
         "name": "Breast Carcinoma RNA-Seq (Tumor vs. Control)",
         "omicsType": "Transcriptomics",
+        "conditionA": "Control",
+        "conditionB": "Tumor",
         "samples": ["Ctrl_1", "Ctrl_2", "Ctrl_3", "Tumor_1", "Tumor_2", "Tumor_3"],
         "features": [
             {
@@ -130,10 +132,11 @@ class OmicsRestHandler(BaseHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        # Allow CORS so a static GitHub Pages frontend can call this Python API
+        # Allow CORS and Private Network Access so static HTTPS GitHub Pages can call localhost
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
         self.wfile.write(body)
 
@@ -180,10 +183,13 @@ class OmicsRestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found"})
             return
 
-        content_length = int(self.headers.get("Content-Length", 0))
+        try:
+            content_length = max(0, int(self.headers.get("Content-Length", "0")))
+        except ValueError:
+            content_length = 0
         raw_body = self.rfile.read(content_length)
         try:
-            payload = json.loads(raw_body.decode("utf-8"))
+            payload = json.loads(raw_body.decode("utf-8") or "{}")
         except json.JSONDecodeError:
             self._send_json(400, {"error": "Invalid JSON body"})
             return
