@@ -120,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id="sidebar-simulator"
             className="text-xs font-medium tracking-wide text-zinc-500 uppercase mb-3"
           >
-            Simulator
+            Data Preparation (Optional)
           </h2>
 
           {/* 1. Gene Expression CSV Upload */}
@@ -159,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => exprInputRef.current?.click()}
                 className="mt-2 inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 rounded hover:border-[#DB2777] hover:text-[#BE185D] disabled:opacity-50 disabled:pointer-events-none transition-colors whitespace-nowrap"
               >
-                Browse File
+                Browse Files
               </button>
             </div>
 
@@ -179,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onChange={(e) => setUseSimulatedExpr(e.target.checked)}
                   className="accent-[#BE185D] rounded"
                 />
-                <span>Use simulated data</span>
+                <span>Use simulated?</span>
               </label>
             </div>
           </div>
@@ -220,7 +220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => annInputRef.current?.click()}
                 className="mt-2 inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium text-zinc-800 bg-white border border-zinc-300 rounded hover:border-[#DB2777] hover:text-[#BE185D] disabled:opacity-50 disabled:pointer-events-none transition-colors whitespace-nowrap"
               >
-                Browse File
+                Browse Files
               </button>
             </div>
 
@@ -240,7 +240,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onChange={(e) => setUseSimulatedAnn(e.target.checked)}
                   className="accent-[#BE185D] rounded"
                 />
-                <span>Use simulated data</span>
+                <span>Use simulated?</span>
               </label>
             </div>
           </div>
@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             id="sidebar-data-source"
             className="text-xs font-medium tracking-wide text-zinc-500 uppercase mb-2.5"
           >
-            Data Source
+            Data Feed
           </h2>
           <label htmlFor="dataset-select" className="block text-xs text-zinc-700 font-medium mb-1.5">
             Active Dataset
@@ -440,7 +440,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Feature Search */}
-          <div>
+          {/* <div>
             <label htmlFor="feature-search" className="block text-xs text-zinc-700 font-medium mb-1.5">
               Filter Feature or Pathway
             </label>
@@ -465,7 +465,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
               )}
             </div>
-          </div>
+          </div> */}
         </section>
       </div>
     </div>
