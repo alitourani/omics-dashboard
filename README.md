@@ -14,6 +14,8 @@ In the back-end, a **Python REST API** with lightweight http.server services is 
 
 ## 🚀 Getting Started
 
+> **📹 Check a Quick Guide Video [Here](docs/Demo.mp4)!**
+
 To work with the system, go to the [online system page](https://alitourani.github.io/omics-dashboard/) and follow the steps below:
 - **Data Preparation (Optional)**: The system requires a standard data feed with a readable format. In case you want to standardize and feed your data, do as follows:
   - From the Sidebar, and in the **Data Preparation** section, upload a *Gene Expression* (with genes as rows and samples as columns) CSV file.
