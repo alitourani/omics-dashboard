@@ -126,7 +126,7 @@ export const RestApiPanel: React.FC<RestApiPanelProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+    <div className="grid grid-cols-2 xl:grid-cols-2 gap-5">
       {/* Left: Live Endpoint Tester */}
       <div className="bg-white border border-zinc-200 rounded-lg p-5 flex flex-col">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
@@ -268,7 +268,7 @@ export const RestApiPanel: React.FC<RestApiPanelProps> = ({
       </div>
 
       {/* Right: Zero-Dependency Python Starter */}
-      <div className="bg-white border border-zinc-200 rounded-lg p-5 flex flex-col">
+      {/* <div className="bg-white border border-zinc-200 rounded-lg p-5 flex flex-col">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
             <h3 className="text-sm font-semibold text-zinc-900">
@@ -291,7 +291,7 @@ export const RestApiPanel: React.FC<RestApiPanelProps> = ({
         <pre className="flex-1 rounded-md bg-zinc-900 text-zinc-100 p-4 text-xs font-mono overflow-x-auto leading-relaxed">
           {PYTHON_SNIPPET}
         </pre>
-      </div>
+      </div> */}
     </div>
   );
 };
